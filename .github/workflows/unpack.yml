@@ -1,0 +1,31 @@
+# Распаковка project.zip, загруженного через сайт GitHub: файлы проекта коммитятся в репозиторий,
+# архив удаляется, затем запускается сборка APK.
+name: Распаковка проекта
+
+on:
+  push:
+    paths: ['project.zip']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Распаковка и коммит
+        run: |
+          unzip -o -q project.zip -d .
+          git rm -q project.zip
+          git config user.name "unpack-bot"
+          git config user.email "unpack-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Файлы проекта из project.zip"
+          git push
+      - name: Запуск сборки
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --ref main

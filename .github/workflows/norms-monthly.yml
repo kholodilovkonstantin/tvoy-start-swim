@@ -1,0 +1,45 @@
+# Ежемесячное обновление нормативов ЕВСК (плавание) из официального источника —
+# раздела «ЕВСК» на сайте Всероссийской федерации плавания (russwimming.ru).
+# Если нормы в официальном файле изменились, обновляется docs/norms/latest.json:
+# приложение раз в месяц скачивает его (GitHub Pages / jsDelivr), пересчитывает разряды и присылает уведомление.
+name: Нормативы ЕВСК — ежемесячная проверка
+
+on:
+  schedule:
+    - cron: '0 6 3 * *'   # 3-го числа каждого месяца, 09:00 МСК
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Проверка официального источника
+        id: upd
+        run: |
+          pip install -q xlrd openpyxl
+          set +e
+          python tools/update_norms.py --out docs/norms/latest.json --previous docs/norms/latest.json \
+            --fallback app/src/main/assets/norms.json | tee -a "$GITHUB_STEP_SUMMARY"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" != "0" ] && [ "$code" != "10" ]; then exit 1; fi
+
+      - name: Публикация новой таблицы
+        if: steps.upd.outputs.code == '10'
+        run: |
+          git config user.name "norms-bot"
+          git config user.email "norms-bot@users.noreply.github.com"
+          git add docs/norms/latest.json
+          git commit -m "Нормативы ЕВСК: обновление из официального файла ВФП"
+          git push
+          echo '### Таблица обновлена — приложения получат её при ближайшей ежемесячной проверке' >> "$GITHUB_STEP_SUMMARY"
