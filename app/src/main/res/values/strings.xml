@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Твой старт · Плавание</string>
+    <string name="widget_athlete">Мой разряд</string>
+    <string name="widget_athlete_desc">Разряд, ориентир, PB/SB и отставание до следующей ступени</string>
+    <string name="widget_coach">Моя группа</string>
+    <string name="widget_coach_desc">Ближайшие к разряду, подтверждения, разряды за месяц</string>
+    <string name="channel_norms">Нормативы и соревнования</string>
+</resources>

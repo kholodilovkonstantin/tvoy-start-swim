@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Собственный значок: голова пловца над тремя волнами (белая, ярко-синяя, светло-синяя) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M62,40 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M34,50 L48,44 L58,52" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M30,60 C35,55 40,55 45,60 C50,65 55,65 60,60 C65,55 70,55 75,60" />
+    <path android:strokeColor="#1E78FF" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M30,70 C35,65 40,65 45,70 C50,75 55,75 60,70 C65,65 70,65 75,70" />
+    <path android:strokeColor="#5AA8FF" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M30,80 C35,75 40,75 45,80 C50,85 55,85 60,80 C65,75 70,75 75,80" />
+</vector>

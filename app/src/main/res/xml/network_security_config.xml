@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Портал официального опубликования правовых актов отвечает только по HTTP.
+     Незащищённое соединение разрешено только для него; данные публичные и только читаются. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">publication.pravo.gov.ru</domain>
+    </domain-config>
+</network-security-config>
