@@ -5,7 +5,7 @@ name: Сборка APK
 
 on:
   push:
-    paths: ['app/**', 'gradle/**', '*.kts', 'tools/**']
+    paths: ['app/**', 'gradle/**', '*.kts', 'tools/**', '.github/workflows/build.yml']
   workflow_dispatch:
 
 jobs:
@@ -38,6 +38,28 @@ jobs:
       - name: Лицензии Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      # Ключ подписи для магазинов — из секретов репозитория (Settings → Secrets and variables → Actions):
+      # SIGNING_KEYSTORE_BASE64 и SIGNING_STORE_PASSWORD. Без них — отладочный ключ.
+      - name: Ключ подписи
+        env:
+          KS: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          echo "VERSION_CODE=$(( ${{ github.run_number }} + 1 ))" >> "$GITHUB_ENV"
+          if [ -n "$KS" ] && [ -n "$PW" ]; then
+            echo "$KS" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.p12"
+            ALIAS=$(keytool -list -storetype pkcs12 -keystore "$RUNNER_TEMP/release.p12" -storepass "$PW" | grep -i PrivateKeyEntry | head -1 | cut -d, -f1)
+            if [ -z "$ALIAS" ]; then echo '### Ключ подписи не читается — проверьте пароль в секретах' >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+            {
+              echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.p12"
+              echo "SIGNING_STORE_PASSWORD=$PW"
+              echo "SIGNING_KEY_ALIAS=$ALIAS"
+            } >> "$GITHUB_ENV"
+            echo '### Подпись: ключ релиза (годится для магазинов)' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '### Подпись: отладочный ключ — для установки на телефон; для магазина добавьте секреты' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Сборка
         run: |
           set -o pipefail
@@ -58,6 +80,32 @@ jobs:
         with:
           name: tvoy-start-swim-apk
           path: tvoy-start-swim.apk
+
+      # Версия для RuStore: с покупкой «Без рекламы навсегда» (RuStore Pay SDK). AAB + APK для загрузки в консоль.
+      - name: Сборка для RuStore
+        id: rustore
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          if ! gradle --no-daemon --console=plain -PrustorePay=true bundleRelease assembleRelease 2>&1 | tee rustore.log; then
+            {
+              echo '### Сборка для RuStore не прошла'
+              echo '```'
+              grep -n -E "e: |error:|What went wrong|Could not" rustore.log | head -60
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          mkdir -p rustore
+          cp app/build/outputs/bundle/release/app-release.aab rustore/tvoy-start-swim-rustore.aab
+          cp app/build/outputs/apk/release/app-release.apk rustore/tvoy-start-swim-rustore.apk
+          echo "### Версия для RuStore собрана (versionCode $VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.rustore.outcome == 'success'
+        with:
+          name: tvoy-start-swim-rustore
+          path: rustore/
 
       - name: Тесты (расчёт разрядов, эстафеты, официальные источники)
         run: |
