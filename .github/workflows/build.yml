@@ -11,6 +11,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Идентификаторы из переменных репозитория (Settings → Secrets and variables → Actions → Variables)
+    env:
+      AD_UNIT_ID: ${{ vars.AD_UNIT_ID }}
+      RUSTORE_APP_ID: ${{ vars.RUSTORE_APP_ID }}
     steps:
       - uses: actions/checkout@v4
 
