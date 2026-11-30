@@ -70,8 +70,7 @@ class AppState private constructor(private val context: Context) {
         private set
 
     private val athleteAge: Int? get() = if (isCoach) null else data.me?.ageInYear(LocalDate.now().year)
-    val isChildProfile get() = !isCoach && (athleteAge ?: 99) < AdPolicy.CHILD_AGE
-    val showAds get() = onboarded && AdPolicy.showAds(adFree, !isCoach, athleteAge)
+    val showAds get() = onboarded && AdPolicy.showAds(adFree)
 
     private fun saveAdFree(value: Boolean) {
         adFree = value

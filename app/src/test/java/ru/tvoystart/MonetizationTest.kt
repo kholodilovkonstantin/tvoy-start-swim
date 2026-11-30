@@ -11,13 +11,13 @@ import ru.tvoystart.monetization.NoBilling
 @org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 class MonetizationTest {
     @Test fun adsPolicy() {
-        assertTrue(AdPolicy.showAds(adFree = false, isAthlete = false, athleteAge = null))   // тренер
-        assertTrue(AdPolicy.showAds(adFree = false, isAthlete = true, athleteAge = 16))
-        assertFalse(AdPolicy.showAds(adFree = false, isAthlete = true, athleteAge = 13))     // ребёнок
-        assertFalse(AdPolicy.showAds(adFree = true, isAthlete = false, athleteAge = null))   // купил
+        assertTrue(AdPolicy.showAds(adFree = false))                                        // всем, включая детей
+        assertFalse(AdPolicy.showAds(adFree = true))                                        // купил
+        assertTrue(AdPolicy.ageRestricted(isAthlete = true, athleteAge = 10))               // ребёнок — детский режим
         assertTrue(AdPolicy.ageRestricted(isAthlete = true, athleteAge = 16))
+        assertTrue(AdPolicy.ageRestricted(isAthlete = true, athleteAge = null))
         assertFalse(AdPolicy.ageRestricted(isAthlete = true, athleteAge = 25))
-        assertFalse(AdPolicy.ageRestricted(isAthlete = false, athleteAge = null))
+        assertFalse(AdPolicy.ageRestricted(isAthlete = false, athleteAge = null))           // тренер
     }
 
     @Test fun buildWithoutPaySdkFallsBackToNoBilling() {

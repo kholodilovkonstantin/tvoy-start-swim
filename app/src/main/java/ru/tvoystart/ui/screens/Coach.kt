@@ -381,13 +381,12 @@ private fun NoAdsSection() {
     val st = LocalApp.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    // Сборка без RuStore Pay (аккаунт физлица): покупки нет — карточку показываем только детям и купившим.
-    if (!st.canBuy && !st.adFree && !st.isChildProfile) return
+    // Сборка без RuStore Pay (аккаунт физлица): покупки нет — карточку показываем только купившим.
+    if (!st.canBuy && !st.adFree) return
     SectionTitle("Реклама")
     AppCard(border = if (st.adFree) C.Sky else null) {
         when {
             st.adFree -> Item("✓", "Без рекламы навсегда", "Покупка активна. Спасибо, что поддерживаете приложение!") {}
-            st.isChildProfile -> Item("🛡", "Рекламы нет", "В профилях детей младше 14 лет реклама не показывается") {}
             else -> {
                 Text("Без рекламы навсегда — ${st.noAdsPrice}", fontWeight = FontWeight.Bold, color = C.Navy, fontSize = 16.sp)
                 Text(

@@ -58,14 +58,15 @@ object NoBilling : Billing {
 
 /** Кому показывать рекламу. */
 object AdPolicy {
-    const val CHILD_AGE = 14
     const val ADULT_AGE = 18
 
-    /** Реклама не показывается после покупки и в профилях детей младше 14 лет. */
-    fun showAds(adFree: Boolean, isAthlete: Boolean, athleteAge: Int?): Boolean =
-        !adFree && !(isAthlete && athleteAge != null && athleteAge < CHILD_AGE)
+    /** Реклама показывается всем, кроме купивших «Без рекламы навсегда». */
+    fun showAds(adFree: Boolean): Boolean = !adFree
 
-    /** Для несовершеннолетних — реклама с возрастным ограничением. */
+    /**
+     * Для несовершеннолетних (в том числе детей до 14 лет) — режим детской аудитории РСЯ:
+     * только безопасные объявления без персонализации.
+     */
     fun ageRestricted(isAthlete: Boolean, athleteAge: Int?): Boolean =
         isAthlete && (athleteAge == null || athleteAge < ADULT_AGE)
 }

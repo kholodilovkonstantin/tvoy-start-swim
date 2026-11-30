@@ -30,7 +30,7 @@
 
 ## Реклама и покупка
 * Баннер Рекламной сети Яндекса внизу основных вкладок (не на «Профиле» и не на экранах ввода), неперсонализированный.
-  В профилях детей младше 14 лет рекламы нет, до 18 лет — с возрастным ограничением (`monetization/Monetization.kt`, `AdPolicy`).
+  Показывается всем; для спортсменов младше 18 лет (и детей до 14) — режим детской аудитории РСЯ (`monetization/Monetization.kt`, `AdPolicy`).
 * «Без рекламы навсегда» — разовая покупка 249 ₽ через RuStore Pay (`src/rustore/.../RuStoreBilling.kt`, сборка с `-PrustorePay=true`).
 * Перед публикацией: ID рекламного блока РСЯ → `MonetizationConfig.BANNER_AD_UNIT`; ID приложения из RuStore Консоли →
   `res/values/monetization.xml`. Политика конфиденциальности — `docs/privacy.html` (GitHub Pages).
