@@ -60,6 +60,8 @@ jobs:
               echo "SIGNING_KEY_ALIAS=$ALIAS"
             } >> "$GITHUB_ENV"
             echo '### Подпись: ключ релиза (годится для магазинов)' >> "$GITHUB_STEP_SUMMARY"
+            # Отпечаток сертификата (публичный) — для RuStore Консоли
+            keytool -list -v -storetype pkcs12 -keystore "$RUNNER_TEMP/release.p12" -storepass "$PW" | grep -m1 'SHA256:' | sed 's/^[[:space:]]*/Отпечаток сертификата: `/; s/$/`/' >> "$GITHUB_STEP_SUMMARY"
           else
             echo '### Подпись: отладочный ключ — для установки на телефон; для магазина добавьте секреты' >> "$GITHUB_STEP_SUMMARY"
           fi
