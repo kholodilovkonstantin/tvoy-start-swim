@@ -24,7 +24,14 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        AppState.get(this).refreshPremium()
+        if (savedInstanceState == null) AppState.get(this).billing.handleIntent(intent)
         setContent { AppRoot() }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        AppState.get(this).billing.handleIntent(intent)
     }
 
     override fun onResume() {

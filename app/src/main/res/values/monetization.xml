@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- rustore_console_app_id задаётся в app/build.gradle.kts (переменная репозитория RUSTORE_APP_ID) -->
+    <string name="rustore_pay_scheme" translatable="false">tvoystartswim</string>
+</resources>

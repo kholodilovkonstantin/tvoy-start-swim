@@ -273,6 +273,7 @@ fun Settings() {
                     }
                 }
             }
+            NoAdsSection()
             SectionTitle("Нормативы ЕВСК")
             AppCard {
                 Item("⚖", "Таблица ${st.norms.version}", st.norms.source) {}
@@ -374,4 +375,46 @@ fun openUrl(ctx: android.content.Context, url: String) {
     } catch (_: Exception) { toast(ctx, "Нет браузера для открытия ссылки") }
 }
 
+/** Карточка «Без рекламы навсегда» в профиле. */
+@Composable
+private fun NoAdsSection() {
+    val st = LocalApp.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // Сборка без RuStore Pay (аккаунт физлица): покупки нет — карточку показываем только детям и купившим.
+    if (!st.canBuy && !st.adFree && !st.isChildProfile) return
+    SectionTitle("Реклама")
+    AppCard(border = if (st.adFree) C.Sky else null) {
+        when {
+            st.adFree -> Item("✓", "Без рекламы навсегда", "Покупка активна. Спасибо, что поддерживаете приложение!") {}
+            st.isChildProfile -> Item("🛡", "Рекламы нет", "В профилях детей младше 14 лет реклама не показывается") {}
+            else -> {
+                Text("Без рекламы навсегда — ${st.noAdsPrice}", fontWeight = FontWeight.Bold, color = C.Navy, fontSize = 16.sp)
+                Text(
+                    "Один платёж на весь срок владения приложением, без продления и списаний. " +
+                        "Покупка привязана к вашему аккаунту RuStore и восстанавливается после переустановки.",
+                    fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(top = 4.dp),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Button(
+                        onClick = {
+                            val activity = ctx.findActivity() ?: return@Button
+                            scope.launch { toast(ctx, st.buyNoAds(activity)) }
+                        },
+                        enabled = !st.buying,
+                        colors = ButtonDefaults.buttonColors(containerColor = C.Red),
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Купить за ${st.noAdsPrice}") }
+                    OutlinedButton({ scope.launch { toast(ctx, st.restorePurchase()) } }, Modifier.weight(1f)) { Text("Восстановить") }
+                }
+                if (st.buying) CircularProgressIndicator(Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally))
+            }
+        }
+    }
+}
 
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
+}

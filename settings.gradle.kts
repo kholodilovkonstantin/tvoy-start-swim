@@ -11,6 +11,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // RuStore Pay SDK — нужен только для сборки с -PrustorePay=true
+        maven("https://nexus-external.rustore.ru/repository/maven-rustore-exposed") {
+            content { includeGroupByRegex("ru\\.rustore.*") }
+        }
     }
 }
 

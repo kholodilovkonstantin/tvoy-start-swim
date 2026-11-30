@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import ru.tvoystart.AppState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.LaunchedEffect
+import ru.tvoystart.monetization.AdBanner
 
 import ru.tvoystart.model.AppRole
 import ru.tvoystart.ui.screens.AthleteDashboard
@@ -111,6 +112,11 @@ private fun Home() {
         containerColor = C.Bg,
         bottomBar = {
           Column {
+            // Баннер — на основных вкладках, кроме «Профиля»; не на экранах ввода данных.
+            if (st.showAds && tab != labels.lastIndex) {
+                LaunchedEffect(Unit) { st.initAds() }
+                AdBanner(st.noAdsPrice.takeIf { st.canBuy }) { tab = labels.lastIndex }
+            }
             NavigationBar(containerColor = androidx.compose.ui.graphics.Color.White) {
                 labels.forEachIndexed { i, label ->
                     NavigationBarItem(

@@ -28,6 +28,12 @@ import ru.tvoystart.model.NormsTable
 import ru.tvoystart.model.Result
 import ru.tvoystart.model.Status
 import ru.tvoystart.model.formatTime
+import ru.tvoystart.monetization.AdPolicy
+import ru.tvoystart.monetization.Ads
+import ru.tvoystart.monetization.Billing
+import ru.tvoystart.monetization.BuyResult
+import ru.tvoystart.monetization.MonetizationConfig
+import ru.tvoystart.monetization.NoBilling
 import ru.tvoystart.widget.Widgets
 import ru.tvoystart.work.Notifier
 import java.time.LocalDate
@@ -48,6 +54,60 @@ class AppState private constructor(private val context: Context) {
     val isCoach get() = data.role == AppRole.COACH
     val onboarded get() = (data.role == AppRole.ATHLETE && data.me != null) || (data.role == AppRole.COACH && data.coach != null)
     fun athlete(id: String): Athlete? = data.athletes.firstOrNull { it.id == id }
+
+    // ---------- реклама и покупка «Без рекламы навсегда» ----------
+    private val premiumPrefs = context.getSharedPreferences("premium", Context.MODE_PRIVATE)
+    val billing: Billing by lazy { Billing.create(context) }
+    /** Покупка есть только в сборке с RuStore Pay (аккаунт ИП или юрлица в RuStore). */
+    val canBuy get() = billing !== NoBilling
+
+    /** Покупка хранится отдельно от данных: восстановление из копии её не сбрасывает. */
+    var adFree by mutableStateOf(premiumPrefs.getBoolean("ad_free", false))
+        private set
+    var noAdsPrice by mutableStateOf(MonetizationConfig.NO_ADS_PRICE_FALLBACK)
+        private set
+    var buying by mutableStateOf(false)
+        private set
+
+    private val athleteAge: Int? get() = if (isCoach) null else data.me?.ageInYear(LocalDate.now().year)
+    val isChildProfile get() = !isCoach && (athleteAge ?: 99) < AdPolicy.CHILD_AGE
+    val showAds get() = onboarded && AdPolicy.showAds(adFree, !isCoach, athleteAge)
+
+    private fun saveAdFree(value: Boolean) {
+        adFree = value
+        premiumPrefs.edit().putBoolean("ad_free", value).apply()
+    }
+
+    /** При запуске: подтянуть цену из RuStore и восстановить покупку, сделанную на этом устройстве. */
+    fun refreshPremium() {
+        initAds()
+        scope.launch {
+            runCatching { billing.priceLabel() }.getOrNull()?.let { noAdsPrice = it }
+            if (runCatching { billing.owned() }.getOrNull() == true) saveAdFree(true)
+        }
+    }
+
+    fun initAds() {
+        if (showAds) Ads.init(context, AdPolicy.ageRestricted(!isCoach, athleteAge))
+    }
+
+    suspend fun buyNoAds(activity: android.app.Activity): String {
+        if (adFree) return "Реклама уже отключена"
+        buying = true
+        val r = try { billing.buy(activity) } finally { buying = false }
+        return when (r) {
+            BuyResult.Success -> { saveAdFree(true); "Спасибо! Реклама отключена навсегда" }
+            BuyResult.Cancelled -> "Покупка отменена"
+            BuyResult.Unavailable -> "Покупка доступна в версии приложения из RuStore"
+            is BuyResult.Error -> "Не удалось оплатить: ${r.message}"
+        }
+    }
+
+    suspend fun restorePurchase(): String = when (runCatching { billing.owned() }.getOrNull()) {
+        true -> { saveAdFree(true); "Покупка восстановлена — рекламы больше не будет" }
+        false -> "Покупка на этом устройстве не найдена. Войдите в RuStore под тем же VK ID, с которым покупали"
+        null -> "Не удалось проверить покупку: нет связи с RuStore"
+    }
 
     private fun commit(change: (AppData) -> Unit) {
         val copy = data.deepCopy()
