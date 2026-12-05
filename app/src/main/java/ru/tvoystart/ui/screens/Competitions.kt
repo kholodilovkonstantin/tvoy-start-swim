@@ -612,7 +612,7 @@ fun EntryScreen(compId: String, entryId: String) {
                         Round.entries.forEach { rd -> FilterChip(selected = r.round == rd, onClick = { r.round = rd }, label = { Text(rd.title, fontSize = 12.sp) }) }
                     }
                     OutlinedTextField(r.time, { r.time = it; if (it.isNotBlank()) r.mark = Mark.NONE }, label = { Text(if (e.isTeam) "Время команды" else "Время") }, singleLine = true,
-                        placeholder = { Text("28,45 или 2:05,40") },
+                        placeholder = { Text("28,45 или 2,05,40") },
                         textStyle = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Black, color = C.Navy),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                     if (e.isTeam) OutlinedTextField(r.leg1, { r.leg1 = it; if (it.isNotBlank()) r.mark = Mark.NONE },
@@ -646,7 +646,7 @@ fun EntryScreen(compId: String, entryId: String) {
             Spacer(Modifier.height(24.dp))
             PrimaryButton("Сохранить") {
                 if (runs.any { (it.time.isNotBlank() && parseTime(it.time) == null) || (it.leg1.isNotBlank() && parseTime(it.leg1) == null) }) {
-                    toast(ctx, "Время в формате 28,45 или 2:05,40"); return@PrimaryButton
+                    toast(ctx, "Время в формате 28,45 или 2,05,40"); return@PrimaryButton
                 }
                 st.setRuns(c.id, e.id, runs.map { it.toRun() }.filter { it.filled || runs.size == 1 }.ifEmpty { emptyList() })
                 nav.back()

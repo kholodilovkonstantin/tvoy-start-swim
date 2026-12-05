@@ -248,7 +248,7 @@ fun AthleteForm(mode: AthleteFormMode, athleteId: String?) {
             }
             if (isNew && disc.isNotEmpty()) {
                 SectionTitle("Уже известные достижения")
-                Text("Лучший результат — можно оставить пустым. Формат: 12,34 или 2:05,40.", color = C.Muted, fontSize = 13.sp,
+                Text("Лучший результат — можно оставить пустым. Формат: 12,34 или 2,05,40.", color = C.Muted, fontSize = 13.sp,
                     modifier = Modifier.padding(horizontal = 20.dp))
                 disc.forEach { d ->
                     val k = known.getOrPut(d) { Known() }

@@ -224,12 +224,16 @@ fun formatTime(value: Double, hand: Boolean = false): String {
     return if (neg) "−$out" else out
 }
 
-/** «10,94», «10.94», «1:54,74», «1.54,74». */
+/** «10,94», «10.94», «1:54,74», «1.54,74», «1,54,74», «1.54.74» — на цифровой клавиатуре часто нет двоеточия. */
 fun parseTime(input: String): Double? {
     var s = input.trim().replace(" ", "")
     if (s.isEmpty()) return null
-    if (s.contains(',') && s.indexOf('.') in 0 until s.indexOf(',')) s = s.replaceFirst('.', ':')
     s = s.replace(',', '.')
+    if (!s.contains(':')) {
+        // Несколько разделителей: последний — сотые, остальные отделяют минуты (и часы).
+        val parts = s.split('.')
+        if (parts.size >= 3) s = parts.dropLast(1).joinToString(":") + "." + parts.last()
+    }
     var total = 0.0
     for (p in s.split(':')) {
         val v = p.toDoubleOrNull() ?: return null

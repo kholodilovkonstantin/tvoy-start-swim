@@ -93,6 +93,11 @@ class SwimTest {
 
     @Test fun time() {
         assertEquals(125.7, parseTime("2:05,70")!!, 1e-9)
+        assertEquals(125.7, parseTime("2,05,70")!!, 1e-9)   // клавиатура без двоеточия
+        assertEquals(125.7, parseTime("2.05.70")!!, 1e-9)
+        assertEquals(125.7, parseTime("2.05,70")!!, 1e-9)
+        assertEquals(28.45, parseTime("28,45")!!, 1e-9)
+        assertEquals(63.5, parseTime("63,50")!!, 1e-9)
         assertEquals("2:05,70", formatTime(125.7))
         assertEquals("58,30", formatTime(58.3, hand = true))   // в плавании всегда сотые
     }

@@ -131,7 +131,7 @@ fun ResultForm(athleteId: String, resultId: String?, presetDiscipline: String?) 
 
     fun save() {
         if (comp.isBlank()) return toast(ctx, "Укажите название соревнований")
-        if (parseTime(time) == null) return toast(ctx, "Время в формате 12,34 или 2:05,40")
+        if (parseTime(time) == null) return toast(ctx, "Время в формате 12,34 или 2,05,40")
         val r = draft()
         val changed = orig != null && (orig.seconds != r.seconds || orig.discipline != r.discipline)
         when {
@@ -168,7 +168,7 @@ fun ResultForm(athleteId: String, resultId: String?, presetDiscipline: String?) 
             }
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
-                time, { time = it }, label = { Text("Время") }, placeholder = { Text("12,34 или 2:05,40") }, singleLine = true,
+                time, { time = it }, label = { Text("Время") }, placeholder = { Text("12,34 или 2,05,40") }, singleLine = true,
                 textStyle = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Navy),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
             )
