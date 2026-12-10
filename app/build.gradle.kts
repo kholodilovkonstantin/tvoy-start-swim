@@ -21,7 +21,7 @@ android {
         minSdk = 26          // Android 8.0 и новее
         targetSdk = 37       // Android 17
         versionCode = (System.getenv("VERSION_CODE")?.toIntOrNull() ?: 2)
-        versionName = "1.1.0"
+        versionName = "1.1.1"
         // ID рекламного блока РСЯ (вида R-M-1234567-1) — переменная репозитория AD_UNIT_ID; без неё демо-блок.
         val adUnit = System.getenv("AD_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "demo-banner-yandex"
         buildConfigField("String", "AD_UNIT", "\"$adUnit\"")
@@ -55,12 +55,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    sourceSets {
-        getByName("main") {
-            if (rustorePay) java.srcDir("src/rustore/java")
-        }
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -71,6 +65,17 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.maxHeapSize = "2g"
+        }
+    }
+}
+
+// Код оплаты RuStore. В AGP 9 sourceSets.java.srcDir молча пропускает Kotlin-файлы,
+// поэтому каталог подключается через Variant API.
+androidComponents {
+    onVariants { variant ->
+        if (rustorePay) {
+            variant.sources.kotlin?.addStaticSourceDirectory("src/rustore/java")
+            variant.sources.java?.addStaticSourceDirectory("src/rustore/java")
         }
     }
 }

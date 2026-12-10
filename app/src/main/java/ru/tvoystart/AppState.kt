@@ -97,7 +97,7 @@ class AppState private constructor(private val context: Context) {
         return when (r) {
             BuyResult.Success -> { saveAdFree(true); "Спасибо! Реклама отключена навсегда" }
             BuyResult.Cancelled -> "Покупка отменена"
-            BuyResult.Unavailable -> "Покупка доступна в версии приложения из RuStore"
+            BuyResult.Unavailable -> "Оплата сейчас недоступна: нужен RuStore на телефоне и вход в него"
             is BuyResult.Error -> "Не удалось оплатить: ${r.message}"
         }
     }
