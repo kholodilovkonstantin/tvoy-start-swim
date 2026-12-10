@@ -90,7 +90,6 @@ jobs:
       # Версия для RuStore: с покупкой «Без рекламы навсегда» (RuStore Pay SDK). AAB + APK для загрузки в консоль.
       - name: Сборка для RuStore
         id: rustore
-        continue-on-error: true
         run: |
           set -o pipefail
           if ! gradle --no-daemon --console=plain -PrustorePay=true bundleRelease assembleRelease 2>&1 | tee rustore.log; then
@@ -102,6 +101,13 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          # Проверка: в APK для RuStore должен быть код покупки, иначе карточка «Без рекламы» скрыта
+          mkdir -p dexcheck && unzip -q -o app/build/outputs/apk/release/app-release.apk 'classes*.dex' -d dexcheck
+          if ! grep -q -a 'Lru/tvoystart/monetization/RuStoreBilling;' dexcheck/classes*.dex; then
+            echo '### В APK для RuStore нет кода покупки (RuStoreBilling) — сборка остановлена' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo '### Код покупки RuStore Pay в APK есть' >> "$GITHUB_STEP_SUMMARY"
           mkdir -p rustore
           cp app/build/outputs/bundle/release/app-release.aab rustore/tvoy-start-swim-rustore.aab
           cp app/build/outputs/apk/release/app-release.apk rustore/tvoy-start-swim-rustore.apk
