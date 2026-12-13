@@ -57,9 +57,19 @@ fun AdBanner(price: String?, onRemoveAds: () -> Unit) {
                 factory = { ctx ->
                     BannerAdView(ctx).apply {
                         setAdSize(BannerAdSize.sticky(ctx, widthDp))
+                        var failures = 0
                         setBannerAdEventListener(object : BannerAdEventListener {
-                            override fun onAdLoaded() { loaded = true }
-                            override fun onAdFailedToLoad(error: AdRequestError) { loaded = false }
+                            override fun onAdLoaded() { loaded = true; failures = 0 }
+                            override fun onAdFailedToLoad(error: AdRequestError) {
+                                loaded = false
+                                // Повтор через 15, 30, 45 с: у нового блока и при первом запуске объявления бывает не сразу.
+                                if (failures < 3) {
+                                    failures++
+                                    postDelayed({
+                                        if (isAttachedToWindow) loadAd(AdRequest.Builder(MonetizationConfig.BANNER_AD_UNIT).build())
+                                    }, 15_000L * failures)
+                                }
+                            }
                             override fun onAdClicked() {}
                             override fun onImpression(impressionData: ImpressionData?) {}
                         })
