@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Разряды по плаванию 100 м вольный стиль 2026: таблица нормативов</title><meta name="description" content="Нормативы ЕВСК по плаванию на 100 м вольный стиль, бассейн 25 и 50 м (приказ № 201, 2026–2029): III юношеский — МСМК. Калькулятор разряда."><link rel="canonical" href="https://kholodilovkonstantin.github.io/tvoy-start-swim/normativy/free100.html">
+<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#13213c;background:#f4f7fb;line-height:1.5}
+header{background:#13213c;color:#fff;padding:18px 16px}header a{color:#fff;text-decoration:none;font-weight:800;font-size:18px}
+main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1.25;margin:8px 0 12px}h2{font-size:20px;margin:28px 0 8px}h3{font-size:16px;margin:18px 0 6px;color:#33415c}
+.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 1px 3px rgba(19,33,60,.08)}
+.cta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#e8f1ff;border:1px solid #c9dcff}
+.btn{display:inline-block;background:#0b6cff;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}th,td{border:1px solid #dde3ee;padding:6px 8px;text-align:center;white-space:nowrap}
+th{background:#f0f4fa}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:150px}
+.muted{color:#5d6b86;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border-radius:10px;padding:10px 12px;text-decoration:none;color:#0b4fc4;box-shadow:0 1px 2px rgba(19,33,60,.08)}
+.calc select,.calc input{font-size:16px;padding:8px;border:1px solid #c5cfdf;border-radius:8px;margin:4px 6px 4px 0;max-width:100%}
+.calc output{display:block;font-weight:700;margin-top:8px;font-size:17px}footer{max-width:980px;margin:20px auto;padding:16px;color:#5d6b86;font-size:13px}</style></head><body>
+<header><a href="../index.html">🏊 Твой старт &#183; Плавание</a></header>
+<main><h1>Разряды по плаванию 100 м вольный стиль — нормативы ЕВСК 2026</h1><p>Разрядные нормативы по плаванию на дистанции 100 м вольный стиль для бассейна 25 м и 50 м: мужчины и женщины, от III юношеского разряда до МСМК. Время — по электронному хронометражу. Для МСМК и МС электронный хронометраж обязателен.</p><div class="card calc"><b>Калькулятор разряда</b><br>
+<select id="row"><option value="0">Муж. &#183; Бассейн 25 м</option><option value="1">Муж. &#183; Бассейн 50 м</option><option value="2">Жен. &#183; Бассейн 25 м</option><option value="3">Жен. &#183; Бассейн 50 м</option></select><input id="t" inputmode="decimal" placeholder="Время, напр. 12,34" oninput="calc()">
+<output id="res" class="muted">Введите время — покажем разряд</output></div>
+<script>var ROWS=[{n:[46.72,50,53.3,56.7,63.1,70.6,83.1,103.1,123.1]},{n:[48.25,51.5,54.9,58.3,64.6,72.1,84.6,104.6,124.6]},{n:[52.68,56,60,63.84,71.4,79.1,93.1,113.1,132.1]},{n:[53.99,57.5,61.5,65.34,72.9,80.6,94.6,114.6,133.6]}];var RANKS=["МСМК","МС","КМС","I","II","III","I юн.","II юн.","III юн."];</script><script>
+function parseT(s){s=(s||'').trim().replace(/\s/g,'');if(!s||/[^0-9:.,]/.test(s))return NaN;var p=s.split(/[:.,]/);
+if(p.length===1)return parseFloat(p[0]);
+if(p.length===2){if(s.indexOf(':')>=0)return parseInt(p[0],10)*60+parseFloat(p[1]);return parseFloat(p[0]+'.'+p[1]);}
+var frac=parseFloat('0.'+p.pop());var sec=0;for(var i=0;i<p.length;i++){sec=sec*60+parseInt(p[i],10);}return sec+frac;}
+function calc(){var r=ROWS[document.getElementById('row').value];var t=parseT(document.getElementById('t').value);var out=document.getElementById('res');
+if(isNaN(t)){out.textContent='Введите время, например 12,34 или 2:05,40';return;}
+for(var i=0;i<RANKS.length;i++){var n=r.n[i];if(n!==null&&t<=n+1e-9){out.textContent='Результат соответствует разряду: '+RANKS[i];return;}}
+out.textContent='Пока ниже III юношеского разряда — в приложении видно, сколько осталось до норматива.';}
+</script><h2>Мужчины, юноши</h2><div class="tw"><table><tr><th>Условия</th><th>МСМК</th><th>МС</th><th>КМС</th><th>I</th><th>II</th><th>III</th><th>I юн.</th><th>II юн.</th><th>III юн.</th></tr><tr><td>Бассейн 25 м</td><td>46,72</td><td>50,00</td><td>53,30</td><td>56,70</td><td>1:03,10</td><td>1:10,60</td><td>1:23,10</td><td>1:43,10</td><td>2:03,10</td></tr><tr><td>Бассейн 50 м</td><td>48,25</td><td>51,50</td><td>54,90</td><td>58,30</td><td>1:04,60</td><td>1:12,10</td><td>1:24,60</td><td>1:44,60</td><td>2:04,60</td></tr></table></div><h2>Женщины, девушки</h2><div class="tw"><table><tr><th>Условия</th><th>МСМК</th><th>МС</th><th>КМС</th><th>I</th><th>II</th><th>III</th><th>I юн.</th><th>II юн.</th><th>III юн.</th></tr><tr><td>Бассейн 25 м</td><td>52,68</td><td>56,00</td><td>1:00,00</td><td>1:03,84</td><td>1:11,40</td><td>1:19,10</td><td>1:33,10</td><td>1:53,10</td><td>2:12,10</td></tr><tr><td>Бассейн 50 м</td><td>53,99</td><td>57,50</td><td>1:01,50</td><td>1:05,34</td><td>1:12,90</td><td>1:20,60</td><td>1:34,60</td><td>1:54,60</td><td>2:13,60</td></tr></table></div><div class="card cta"><div style="flex:1;min-width:220px"><b>Следите за прогрессом к разряду: 100 м вольный стиль</b><br><span class="muted">Бесплатное приложение: вносите результаты — оно само считает разряд по новым нормативам и показывает, сколько осталось до следующего. Режим тренера — вся группа на одном экране.</span></div>
+<a class="btn" href="https://www.rustore.ru/catalog/app/ru.tvoystart.swim">Скачать в RuStore</a></div><p class="muted">Условия присвоения: С 10 лет. На соревнованиях не ниже межрегиональных из ЕКП. Электронный хронометраж, а без него — три секундомериста на каждой дорожке. С 12 лет. Олимпийская программа — не ниже чемпионата федерального округа, Москвы или Санкт-Петербурга; неолимпийская — не ниже всероссийских соревнований из ЕКП. Электронный хронометраж обязателен.</p><p><a href="../index.html">← Все дистанции</a></p></main>
+<footer>Нормативы — по приказу Минспорта России от 10.03.2026 № 201 (ЕВСК 2026–2029). Источник: <a href="https://www.russwimming.ru/documents/players/evsk/">https://www.russwimming.ru/documents/players/evsk/</a>.
+Перед официальным присвоением разряда сверяйтесь с Положением о ЕВСК и требованиями к соревнованиям. Сайт не является официальным ресурсом спортивных федераций.
+<br><a href="../privacy.html">Политика конфиденциальности приложения</a> · <a href="https://kholodilovkonstantin.github.io/tvoy-start/">Разряды по бегу 2026</a></footer>
+</body></html>
