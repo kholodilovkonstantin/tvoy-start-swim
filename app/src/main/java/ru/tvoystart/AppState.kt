@@ -108,6 +108,30 @@ class AppState private constructor(private val context: Context) {
         null -> "Не удалось проверить покупку: нет связи с RuStore"
     }
 
+    // ---------- просьба оценить приложение (один раз) ----------
+    private val growthPrefs = context.getSharedPreferences("growth", Context.MODE_PRIVATE).also { p ->
+        if (p.getLong("first_use", 0L) == 0L) p.edit().putLong("first_use", System.currentTimeMillis()).apply()
+    }
+    var askRate by mutableStateOf(false)
+        private set
+
+    /** После нового разряда/рекорда — сразу; иначе — через 3 дня использования, если уже есть результаты. */
+    fun maybeAskRate(afterAchievement: Boolean) {
+        if (growthPrefs.getBoolean("rate_done", false) || !onboarded) return
+        val days = (System.currentTimeMillis() - growthPrefs.getLong("first_use", System.currentTimeMillis())) / 86_400_000L
+        val results = data.athletes.sumOf { it.results.size }
+        if (afterAchievement || (days >= 3 && results >= 2)) askRate = true
+    }
+
+    fun rateAnswered() {
+        askRate = false
+        growthPrefs.edit().putBoolean("rate_done", true).apply()
+    }
+
+    init {
+        Exchange.storeUrl = ru.tvoystart.ui.AppLinks.store(context)
+    }
+
     private fun commit(change: (AppData) -> Unit) {
         val copy = data.deepCopy()
         change(copy)

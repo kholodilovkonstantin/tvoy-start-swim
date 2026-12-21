@@ -215,8 +215,12 @@ object Exchange {
     fun decisionCode(athleteId: String, r: Result) = pack("C1", JSONObject().put("aid", athleteId).put("rid", r.id)
         .put("st", r.status.name).put("cc", r.coachComment ?: JSONObject.NULL))
 
+    /** Ссылка на приложение в RuStore (задаётся при запуске), чтобы получатель мог его установить. */
+    var storeUrl: String = ""
+
     fun message(human: String, code: String) =
-        "$human\n\nСкопируйте это сообщение целиком и вставьте в приложении «Твой старт · Плавание»:\n$code"
+        "$human\n\nСкопируйте это сообщение целиком и вставьте в приложении «Твой старт · Плавание»:\n$code" +
+            (if (storeUrl.isNotBlank()) "\n\nНет приложения? Скачайте его в RuStore: $storeUrl" else "")
 
     fun parse(text: String): Pair<String, JSONObject>? {
         val m = Regex("СТАРТ:(P1|R1|C1):([A-Za-z0-9_\\-=]+)").find(text) ?: return null

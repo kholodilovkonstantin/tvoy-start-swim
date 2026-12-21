@@ -21,7 +21,7 @@ android {
         minSdk = 26          // Android 8.0 и новее
         targetSdk = 37       // Android 17
         versionCode = (System.getenv("VERSION_CODE")?.toIntOrNull() ?: 2)
-        versionName = "1.1.1"
+        versionName = "1.2.0"
         // ID рекламного блока РСЯ (вида R-M-1234567-1) — переменная репозитория AD_UNIT_ID; без неё демо-блок.
         val adUnit = System.getenv("AD_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "demo-banner-yandex"
         buildConfigField("String", "AD_UNIT", "\"$adUnit\"")

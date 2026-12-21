@@ -95,6 +95,8 @@ fun AppRoot() {
                         is Route.EntryEdit -> EntryScreen(r.compId, r.entryId)
                         is Route.TeamEdit -> TeamScreen(r.compId, r.discipline, r.entryId)
                     }
+                    LaunchedEffect(Unit) { st.maybeAskRate(afterAchievement = false) }
+                    if (st.askRate && nav.stack.isEmpty()) RateDialog { st.rateAnswered() }
                 }
             }
         }

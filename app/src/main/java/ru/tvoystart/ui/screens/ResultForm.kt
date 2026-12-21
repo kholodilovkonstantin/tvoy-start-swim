@@ -60,6 +60,8 @@ import ru.tvoystart.model.Timing
 import ru.tvoystart.model.formatDate
 import ru.tvoystart.model.formatTime
 import ru.tvoystart.model.parseTime
+import ru.tvoystart.ui.Achievement
+import ru.tvoystart.ui.AchievementDialog
 import ru.tvoystart.ui.C
 import ru.tvoystart.ui.Choice
 import ru.tvoystart.ui.LocalApp
@@ -100,6 +102,19 @@ fun ResultForm(athleteId: String, resultId: String?, presetDiscipline: String?) 
     val videos = remember { mutableStateListOf<String>().apply { addAll(orig?.videos ?: emptyList()) } }
     var showDate by remember { mutableStateOf(false) }
     var askSend by remember { mutableStateOf<Result?>(null) }
+    var achievement by remember { mutableStateOf<Achievement?>(null) }
+    var celebrated by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf<Result?>(null) }
+
+    fun finish() {
+        if (celebrated) st.maybeAskRate(afterAchievement = true)
+        nav.back()
+    }
+
+    fun afterSave() {
+        val r = saved ?: return finish()
+        if (!st.isCoach && a.coachConfirms && r.status == Status.OWN) askSend = r else finish()
+    }
 
     val tracks = norms.tracksFor(a.sex, disc)
     val ages = norms.agesFor(a.sex, disc)
@@ -139,8 +154,10 @@ fun ResultForm(athleteId: String, resultId: String?, presetDiscipline: String?) 
             orig == null || (changed && orig.status != Status.DECLARED) -> r.status = Status.OWN
         }
         (orig?.photos.orEmpty() + orig?.videos.orEmpty()).filter { it !in photos && it !in videos }.forEach(st.store::deleteMedia)
+        val ach = if (orig == null || changed) Achievement.detect(st.q, norms, a, r) else null
         st.saveResult(a.id, r)
-        if (!st.isCoach && a.coachConfirms && r.status == Status.OWN) askSend = r else nav.back()
+        saved = r
+        if (ach != null) { celebrated = true; achievement = ach } else afterSave()
     }
 
     Column(Modifier.fillMaxSize().background(C.Bg)) {
@@ -228,9 +245,13 @@ fun ResultForm(athleteId: String, resultId: String?, presetDiscipline: String?) 
         ) { DatePicker(state) }
     }
 
+    achievement?.let { ach ->
+        AchievementDialog(ach) { achievement = null; afterSave() }
+    }
+
     askSend?.let { r ->
         AlertDialog(
-            onDismissRequest = { askSend = null; nav.back() },
+            onDismissRequest = { askSend = null; finish() },
             title = { Text("Отправить тренеру?") },
             text = { Text("Результат попадёт в квалификацию после подтверждения тренером.") },
             confirmButton = {
@@ -239,10 +260,10 @@ fun ResultForm(athleteId: String, resultId: String?, presetDiscipline: String?) 
                     shareText(ctx, Exchange.message(
                         "${a.name}: ${norms.disciplineName(r.discipline)} — ${formatTime(r.seconds)}, ${r.competition}, ${formatDate(r.date)}. Прошу подтвердить.",
                         Exchange.resultCode(a, r.copy(status = Status.PENDING))))
-                    askSend = null; nav.back()
+                    askSend = null; finish()
                 }) { Text("Отправить") }
             },
-            dismissButton = { TextButton({ askSend = null; nav.back() }) { Text("Позже") } },
+            dismissButton = { TextButton({ askSend = null; finish() }) { Text("Позже") } },
         )
     }
 }
